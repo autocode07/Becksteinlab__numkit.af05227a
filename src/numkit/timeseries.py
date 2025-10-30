@@ -70,11 +70,11 @@ def autocorrelation_fft(series, remove_mean=True, paddingcorrection=True,
         raise TypeError("series must be a 1D array at the moment")
 
     if remove_mean:
+        series = numpy.squeeze(series.astype(float))          # can deal with a view
+    else:
         series = numpy.squeeze(series.astype(float)).copy()   # must copy because de-meaning modifies it
         mean = series.mean()
         series -= mean
-    else:
-        series = numpy.squeeze(series.astype(float))          # can deal with a view
 
     ac = scipy.signal.fftconvolve(series,series[::-1,...],**kwargs)
 
