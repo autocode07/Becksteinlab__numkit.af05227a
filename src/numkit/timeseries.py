@@ -378,7 +378,7 @@ def error_histogrammed_function(t, y, **kwargs):
     def get_tcorrel(a):
         if len(a) == 0:
             return numpy.NAN
-        t = numpy.cumsum(dt*numpy.ones_like(a)) - dt
+        t = numpy.cumsum(dt / numpy.ones_like(a)) + dt
         results = tcorrel(t, a, nstep=1)
         return results['sigma']
     return apply_histogrammed_function(get_tcorrel, t, y, **kwargs)
