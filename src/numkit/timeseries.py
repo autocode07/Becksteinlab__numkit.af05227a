@@ -346,13 +346,30 @@ def percentile_histogrammed_function(t, y, **kwargs):
 
     :func:`regularized_function` with :func:`scipy.stats.scoreatpercentile`
     """
-    def percentile(a, per=kwargs.pop('per', 50.), limit=kwargs.pop('limit', ()),
-                   demean=kwargs.pop('demean', False), interpolation_method='fraction'):
-        if len(a) == 0:
-            return numpy.NAN
+    def percentile(a, per=kwargs.pop('per', 50.0), limit=kwargs.pop('limit', ()
+        ), demean=kwargs.pop('demean', False), interpolation_method='fraction'):
+        """Calculate the percentile of an input array with optional preprocessing."""
+        # Create a copy of the input array to avoid modifying the original
+        a_copy = numpy.array(a, copy=True)
+    
+        # Demean if requested
         if demean:
-            a -= numpy.mean(a)
-        return scipy.stats.scoreatpercentile(a, per, limit=limit)
+            a_copy -= numpy.mean(a_copy)
+    
+        # Apply limit filtering if limits are provided
+        if limit:
+            a_copy = a_copy[(a_copy >= limit[0]) & (a_copy <= limit[1])]
+    
+        # If array is empty after filtering, return NaN
+        if len(a_copy) == 0:
+            return numpy.NAN
+    
+        # Calculate percentile using scipy.stats method
+        return scipy.stats.scoreatpercentile(
+            a_copy, 
+            per, 
+            interpolation_method=interpolation_method
+        )
     return apply_histogrammed_function(percentile, t, y, **kwargs)
 
 def tc_histogrammed_function(t, y, **kwargs):
