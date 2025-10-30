@@ -399,10 +399,31 @@ def circmean_histogrammed_function(t, y, **kwargs):
     """
     low = kwargs.pop('low', -numpy.pi)
     high = kwargs.pop('high', numpy.pi)
-    def _circmean(a, low=low, high=high):
+    def _circmean(a, low=-numpy.pi, high=numpy.pi):
+        """Calculate the circular mean of angles.
+    
+        Circular mean is calculated for angles between `low` and `high`.
+        If the array is empty, return NaN.
+    
+        :param a: Input array of angles in radians
+        :param low: Lower bound of the angle range (default: -π)
+        :param high: Upper bound of the angle range (default: +π)
+        :return: Circular mean of the input angles
+        """
         if len(a) == 0:
             return numpy.NAN
-        return scipy.stats.morestats.circmean(a, low=low, high=high)
+    
+        # Wrap angles to the specified range
+        a_wrapped = (a - low) % (high - low) + low
+    
+        # Calculate sine and cosine means
+        sin_mean = numpy.mean(numpy.sin(a_wrapped))
+        cos_mean = numpy.mean(numpy.cos(a_wrapped))
+    
+        # Calculate circular mean
+        circular_mean = numpy.arctan2(sin_mean, cos_mean)
+    
+        return circular_mean
     return apply_histogrammed_function(_circmean, t, y, **kwargs)
 
 def circstd_histogrammed_function(t, y, **kwargs):
